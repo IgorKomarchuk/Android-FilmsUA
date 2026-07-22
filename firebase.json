@@ -1,0 +1,34 @@
+{
+  "hosting": {
+    "public": "admin_panel/public",
+    "ignore": [
+      "firebase.json",
+      "**/.*",
+      "**/node_modules/**"
+    ],
+    "rewrites": [
+      {
+        "source": "/app-ads.txt",
+        "function": "appAdsTxt"
+      },
+      {
+        "source": "/app/app-ads.txt",
+        "function": "appAdsTxt"
+      },
+      {
+        "source": "/app",
+        "destination": "/app.html"
+      },
+      {
+        "source": "**",
+        "destination": "/index.html"
+      }
+    ]
+  },
+  "firestore": {
+    "rules": "firestore.rules"
+  },
+  "functions": {
+    "source": "functions"
+  }
+}

@@ -1,0 +1,14 @@
+-ignorewarnings
+-keeppackagenames com.yodo1.**
+-keep class com.yodo1.** { *; }
+-keep class com.yodo1.mas.** { *; }
+-keep class com.yodo1.mas.ad.** { *; }
+-keep class com.yodo1.mas.ads.** { *; }
+-keep class com.yodo1.mas.error.** { *; }
+-keep class com.yodo1.mas.event.** { *; }
+-keep public class * extends com.yodo1.mas.mediation.Yodo1MasAdapterBase
+-keep public class * extends com.yodo1.mas.ad.Yodo1MasAdAdapterBase
+-keep class **.R$* { <fields>; }
+-keepattributes Signature,InnerClasses,Exceptions,Annotation
+-keepattributes SourceFile,LineNumberTable
+-keepattributes JavascriptInterface

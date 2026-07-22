@@ -1,0 +1,67 @@
+{
+  "project_info": {
+    "project_number": "773613354834",
+    "project_id": "ma-films",
+    "storage_bucket": "ma-films.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773613354834:android:c6eef877b6d4209ecac48b",
+        "android_client_info": {
+          "package_name": "com.film.tube"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNapM0pGDlKPiZx0_T-OxcxtBYmFxtjQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773613354834:android:ca65ff5e2991f50dcac48b",
+        "android_client_info": {
+          "package_name": "com.films.movies"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNapM0pGDlKPiZx0_T-OxcxtBYmFxtjQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:773613354834:android:c63ebe6682ed1d78cac48b",
+        "android_client_info": {
+          "package_name": "com.films.muvi"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyDNapM0pGDlKPiZx0_T-OxcxtBYmFxtjQk"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}

@@ -1,0 +1,12 @@
+﻿<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Бесплатные фильмы</string>
+    <string name="package_name">com.film.tube</string>
+
+    <!-- AdMob Keys (required for manifest initialization of Google Mobile Ads SDK inside Yodo1) -->
+    <string name="admob_app_id">ca-app-pub-5784311004955543~9224849945</string>
+
+    <!-- Error Messages -->
+    <string name="failed_to_load">Ошибка загрузки. Пожалуйста, попробуйте позже.</string>
+    <string name="no_internet">Нет подключения к интернету</string>
+</resources>

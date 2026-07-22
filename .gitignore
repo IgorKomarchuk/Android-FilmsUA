@@ -1,0 +1,60 @@
+﻿# Build output
+.gradle/
+**/.gradle/
+build/
+**/build/
+.externalNativeBuild/
+captures/
+hs_err_pid*.log
+replay_pid*.log
+**/hs_err_pid*.log
+**/replay_pid*.log
+
+# Binary installers / local downloads
+*.exe
+**/*.exe
+
+# IDE / local machine
+.idea/
+.vscode/
+.gradle_home/
+**/.gradle_home/
+*.iml
+local.properties
+**/local.properties
+.DS_Store
+
+# Node/Firebase generated files
+node_modules/
+**/node_modules/
+.firebase/
+**/.firebase/
+
+# Release artifacts
+*.apk
+*.aab
+*.apks
+*.idsig
+*.dm
+
+# Signing and private credentials
+*.jks
+*.keystore
+signing.properties
+**/signing.properties
+*firebase-adminsdk*.json
+ma-films-*.json
+Пароли.txt
+парольjks.txt
+*парол*.txt
+
+# Local Firebase admin/debug scripts
+Restored_Kino/*.js
+Restored_Kino/package.json
+Restored_Kino/package-lock.json
+
+# Legacy source dump; active Android project is Restored_Kino/
+/app/
+/build.gradle
+/settings.gradle
+
