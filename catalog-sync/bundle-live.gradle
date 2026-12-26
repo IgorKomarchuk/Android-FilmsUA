@@ -1,0 +1,16 @@
+// Optional build overlay. No data is bundled without an explicit, verified Pages publication.
+gradle.beforeProject { p ->
+    if (p.path != ':app') return
+    p.plugins.withId('com.android.application') {
+        p.androidComponents.finalizeDsl { dsl ->
+            def state = System.getenv('FILM_TUBE_STATE')
+            if (!state) throw new GradleException('Set FILM_TUBE_STATE to the local sync directory')
+            def checker = p.rootProject.file('../catalog-sync/prepare-assets.cjs')
+            def location = p.providers.exec {
+                commandLine 'node', checker.absolutePath, state
+            }.standardOutput.asText.get().trim()
+            if (!new File(location,'catalog/v1/manifest.json').isFile()) throw new GradleException('Missing verified catalog')
+            dsl.sourceSets.getByName('release').assets.srcDir(new File(location))
+        }
+    }
+}

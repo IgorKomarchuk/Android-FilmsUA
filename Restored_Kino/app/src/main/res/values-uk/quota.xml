@@ -1,0 +1,5 @@
+<resources>
+    <string name="catalog_more">Показати ще</string>
+    <string name="quota_unavailable">Каталог тимчасово недоступний</string>
+    <string name="quota_retry_later">Сервіс досяг ліміту запитів. Спробуйте пізніше. Збережені фільми можна знайти в розділі «Моє».</string>
+</resources>

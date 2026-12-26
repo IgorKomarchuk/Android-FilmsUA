@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/yt_root" android:layout_width="match_parent"
+    android:layout_height="match_parent" android:background="#000000">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="match_parent" android:orientation="vertical">
+        <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:gravity="center_vertical" android:orientation="horizontal">
+            <ImageButton android:id="@+id/yt_back" android:layout_width="48dp" android:layout_height="48dp"
+                android:contentDescription="@string/back_to_movie" android:background="?attr/selectableItemBackgroundBorderless"
+                android:src="@android:drawable/ic_menu_close_clear_cancel"/>
+            <TextView android:id="@+id/yt_title" android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                android:textColor="#FFFFFF" android:textSize="16sp" android:textStyle="bold" android:maxLines="1" android:ellipsize="end" android:paddingEnd="12dp" android:paddingStart="4dp"/>
+            <ProgressBar android:id="@+id/yt_loading" android:layout_width="24dp" android:layout_height="24dp" android:layout_marginEnd="18dp"/>
+        </LinearLayout>
+        <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+            <FrameLayout android:id="@+id/yt_stage" android:layout_width="match_parent" android:layout_height="match_parent"/>
+            <ScrollView android:id="@+id/yt_error" android:fillViewport="true" android:visibility="gone" android:layout_width="match_parent" android:layout_height="match_parent">
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical" android:gravity="center" android:padding="22dp">
+                    <TextView android:id="@+id/yt_reason" android:layout_width="wrap_content" android:layout_height="wrap_content" android:gravity="center" android:textColor="#FFFFFF" android:textSize="16sp"/>
+                    <Button android:id="@+id/yt_retry" android:layout_marginTop="16dp" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/retry"/>
+                    <Button android:id="@+id/yt_close" style="@style/Widget.Material3.Button.TextButton" android:layout_width="wrap_content" android:layout_height="wrap_content" android:text="@string/back_to_movie"/>
+                </LinearLayout>
+            </ScrollView>
+        </FrameLayout>
+    </LinearLayout>
+    <FrameLayout android:id="@+id/yt_full" android:visibility="gone" android:background="#000000" android:layout_width="match_parent" android:layout_height="match_parent"/>
+</FrameLayout>

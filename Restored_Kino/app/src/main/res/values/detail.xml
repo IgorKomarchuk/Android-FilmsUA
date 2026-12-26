@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_back">Назад</string>
+    <string name="detail_save">Добавить в избранное</string>
+    <string name="detail_unsave">Удалить из избранного</string>
+    <string name="detail_about">О фильме</string>
+    <string name="detail_recommended">Похожие фильмы</string>
+    <string name="detail_expand">Читать полностью</string>
+    <string name="detail_collapse">Свернуть</string>
+    <string name="detail_youtube">Плеер YouTube в приложении · Нужен интернет</string>
+    <string name="detail_direct">В плеере приложения · Нужен интернет</string>
+    <string name="detail_unavailable">Видео недоступно</string>
+    <string name="detail_loading">Проверяем ссылку…</string>
+</resources>

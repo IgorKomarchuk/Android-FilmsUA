@@ -1,25 +1,19 @@
-<?xml version="1.0" encoding="utf-8"?>
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
-    android:layout_width="match_parent"
-    android:layout_height="wrap_content"
-    android:orientation="vertical"
-    android:padding="8dp">
-
-    <TextView
-        android:id="@+id/section_title"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_marginBottom="8dp"
-        android:text="Жанр"
-        android:textColor="@color/textColorPrimary"
-        android:textSize="18sp"
-        android:textStyle="bold" />
-
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/horizontal_recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:clipToPadding="false"
-        android:orientation="horizontal" />
-
+    android:layout_width="match_parent" android:layout_height="wrap_content" android:orientation="vertical">
+    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:paddingLeft="@dimen/film_gutter" android:paddingRight="@dimen/film_gutter"
+        android:gravity="center_vertical" android:baselineAligned="false" android:layout_marginBottom="6dp">
+        <TextView android:id="@+id/section_title" android:layout_width="0dp" android:layout_weight="1"
+            android:layout_height="wrap_content" android:textAppearance="@style/FilmTitle"
+            android:ellipsize="end" android:maxLines="2" android:minHeight="48dp" android:gravity="center_vertical"/>
+        <TextView android:id="@+id/section_all" android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:minWidth="52dp" android:minHeight="48dp" android:gravity="center"
+            android:paddingStart="8dp" android:paddingEnd="2dp" android:text="@string/film_more"
+            android:background="?attr/selectableItemBackground" android:textColor="@color/film_accent"
+            android:textSize="15sp" android:fontFamily="sans-serif-medium" android:focusable="true"/>
+    </LinearLayout>
+    <androidx.recyclerview.widget.RecyclerView android:id="@+id/horizontal_recycler_view"
+        android:layout_width="match_parent" android:layout_height="wrap_content" android:clipToPadding="false"
+        android:paddingLeft="@dimen/film_shelf_gutter" android:paddingRight="@dimen/film_shelf_gutter"
+        android:overScrollMode="never" android:saveEnabled="false"/>
 </LinearLayout>

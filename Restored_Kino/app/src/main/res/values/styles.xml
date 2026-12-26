@@ -1,15 +1,39 @@
 <resources>
-
-    <!-- Base application theme. -->
-    <style name="AppTheme" parent="Theme.MaterialComponents.DayNight.NoActionBar">
-        <!-- Customize your theme here. -->
-        <item name="colorPrimary">#2196F3</item>
-        <item name="colorPrimaryDark">#1976D2</item>
-        <item name="colorAccent">#FF4081</item>
+    <style name="AppTheme" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/film_accent</item>
+        <item name="colorOnPrimary">@color/film_bg</item>
+        <item name="colorSecondary">@color/film_accent</item>
+        <item name="colorOnSecondary">@color/film_bg</item>
+        <item name="colorSurface">@color/film_surface</item>
+        <item name="colorOnSurface">@color/film_text</item>
+        <item name="colorSurfaceVariant">@color/film_raised</item>
+        <item name="colorOnSurfaceVariant">@color/film_muted</item>
+        <item name="android:colorBackground">@color/film_bg</item>
+        <item name="android:windowBackground">@color/film_bg</item>
+        <item name="android:statusBarColor">@android:color/transparent</item>
+        <item name="android:navigationBarColor">@color/film_bg</item>
+        <item name="android:windowLightStatusBar">false</item>
+        <item name="android:textColorPrimary">@color/film_text</item>
+        <item name="android:textColorSecondary">@color/film_muted</item>
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="colorAccent">@color/film_accent</item>
     </style>
- 
-    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.AppCompat.Dark.ActionBar" />
- 
-    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.AppCompat.Light" />
- 
+    <style name="AppTheme.Player" parent="AppTheme">
+        <item name="android:windowBackground">@android:color/black</item>
+    </style>
+    <style name="AppTheme.AppBarOverlay" parent="ThemeOverlay.Material3.Dark" />
+    <style name="AppTheme.PopupOverlay" parent="ThemeOverlay.Material3.Dark" />
+    <style name="FilmIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/film_indicator</item>
+    </style>
+    <style name="FilmSurface" parent="ShapeAppearance.Material3.MediumComponent">
+        <item name="cornerSize">14dp</item>
+    </style>
+    <style name="FilmTitle" parent="TextAppearance.Material3.TitleLarge">
+        <item name="android:fontFamily">sans-serif</item>
+        <item name="android:textStyle">bold</item>
+        <item name="android:textColor">@color/film_text</item>
+        <item name="android:textSize">21sp</item>
+        <item name="android:letterSpacing">-0.025</item>
+    </style>
 </resources>

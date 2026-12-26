@@ -1,0 +1,6 @@
+<resources>
+    <dimen name="film_gutter">30dp</dimen>
+    <dimen name="film_card_width">168dp</dimen>
+    <dimen name="film_hero_height">298dp</dimen>
+    <dimen name="film_shelf_gutter">24dp</dimen>
+</resources>

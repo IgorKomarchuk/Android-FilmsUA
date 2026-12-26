@@ -13,6 +13,7 @@
 
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="robots" content="noindex, nofollow">
     <title>Фильмы онлайн бесплатно HD | Панель управления</title>
     <!-- Google Fonts: Inter -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
@@ -21,7 +22,7 @@
     <script nomodule src="https://unpkg.com/ionicons@7.1.0/dist/ionicons/ionicons.js"></script>
     <!-- Chart.js for Analytics -->
     <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-    <link rel="stylesheet" href="css/style.css?v=3">
+    <link rel="stylesheet" href="/css/style.css?v=3">
 </head>
 <body class="dark-theme">
     <div id="app">
@@ -78,6 +79,7 @@
             <header class="content-header">
                 <h1 id="page-title">Intelligence Console</h1>
                 <div class="header-actions">
+                    <button type="button" id="refresh-page" class="btn-primary" disabled>Обновить</button>
                     <div id="connection-status" class="status-badge connected">
                         <span class="pulse"></span> Cloud Active
                     </div>
@@ -141,6 +143,6 @@
       }
     }
     </script>
-    <script type="module" src="js/app.js?v=4"></script>
+    <script type="module" src="/js/app.js?v=6"></script>
 </body>
 </html>

@@ -1,0 +1,19 @@
+<resources>
+    <string name="yt_denied">Власник відео заборонив перегляд у вбудованому плеєрі. Виберіть інший фільм.</string>
+    <string name="yt_removed">Відео видалено або доступ обмежено. Виберіть інший фільм.</string>
+    <string name="yt_identity">YouTube не зміг перевірити застосунок. Оновіть Android System WebView і повторіть спробу.</string>
+    <string name="yt_network">Не вдалося завантажити плеєр YouTube. Перевірте доступ до YouTube у цій мережі й повторіть спробу.</string>
+    <string name="ads_info">Діагностика реклами</string>
+    <string name="ads_preview">У цій тестовій збірці реклама вимкнена.</string>
+    <string name="ads_no_config">Налаштування реклами ще не отримано.</string>
+    <string name="ads_off">Банери вимкнено в налаштуваннях застосунку.</string>
+    <string name="ads_ump_error">Помилка перевірки згоди Google UMP, код %1$d.</string>
+    <string name="ads_ump_wait">Очікується дозвіл на запит реклами від Google UMP.</string>
+    <string name="ads_sdk_wait">Рекламна мережа Yodo1 ще не готова.</string>
+    <string name="ads_sdk_error">Помилка запуску Yodo1, код %1$d.</string>
+    <string name="ads_banner_error">Банер не завантажено. Код %1$d.</string>
+    <string name="ads_wait">Мережа готова. Очікується банер.</string>
+    <string name="ads_loaded">Під час цього сеансу вдалося завантажити банер.</string>
+    <string name="ads_retry">Заплановано повторну спробу.</string>
+    <string name="ads_numbers">Банери за сеанс\nЗапити — %1$d\nЗавантаження — %2$d\nВідкриття за даними SDK — %3$d</string>
+</resources>

@@ -1,0 +1,141 @@
+<?xml version="1.0" encoding="utf-8"?>
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:id="@+id/search_panel"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:focusableInTouchMode="true"
+    android:visibility="gone">
+
+    <com.google.android.material.appbar.AppBarLayout
+        android:id="@+id/search_bar_container"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/film_bg"
+        android:stateListAnimator="@null"
+        app:elevation="0dp">
+        <LinearLayout
+            android:orientation="vertical"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            app:layout_scrollFlags="scroll|enterAlways">
+            <androidx.appcompat.widget.SearchView
+                android:id="@+id/search_view"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:layout_marginStart="@dimen/film_gutter"
+                android:layout_marginEnd="@dimen/film_gutter"
+                android:layout_marginTop="12dp"
+                android:background="@drawable/film_search_box"
+                android:imeOptions="actionSearch|flagNoExtractUi|flagNoPersonalizedLearning"
+                android:inputType="text|textNoSuggestions"
+                app:iconifiedByDefault="false"
+                app:queryHint="@string/search_title_hint"
+                app:queryBackground="@null"
+                app:submitBackground="@null"
+                app:searchIcon="@drawable/film_search"
+                app:closeIcon="@drawable/film_close" />
+
+            <Button
+                android:id="@+id/search_catalog_button"
+                style="@style/Widget.Material3.Button.TextButton"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/film_gutter"
+                android:layout_marginEnd="@dimen/film_gutter"
+                android:minHeight="48dp"
+                android:text="@string/search_all_catalog"
+                android:textColor="@color/film_accent"
+                android:visibility="gone" />
+
+            <HorizontalScrollView
+                android:id="@+id/search_genre_scroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:paddingStart="@dimen/film_gutter"
+                android:paddingEnd="@dimen/film_gutter"
+                android:clipToPadding="false"
+                android:scrollbars="none"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/search_genres"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal" />
+            </HorizontalScrollView>
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/film_gutter"
+                android:layout_marginEnd="@dimen/film_gutter"
+                android:layout_marginTop="12dp"
+                android:layout_marginBottom="6dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:id="@+id/search_heading"
+                    style="@style/FilmTitle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:accessibilityLiveRegion="polite" />
+
+                <ProgressBar
+                    android:id="@+id/search_progress"
+                    style="?android:attr/progressBarStyleSmall"
+                    android:layout_width="22dp"
+                    android:layout_height="22dp"
+                    android:indeterminateTint="@color/film_accent"
+                    android:contentDescription="@string/search_loading"
+                    android:visibility="gone" />
+            </LinearLayout>
+
+            <LinearLayout
+                android:id="@+id/search_feedback"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginStart="@dimen/film_gutter"
+                android:layout_marginEnd="@dimen/film_gutter"
+                android:layout_marginBottom="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/search_status"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:textColor="@color/film_muted"
+                    android:textSize="15sp"
+                    android:accessibilityLiveRegion="polite" />
+
+                <Button
+                    android:id="@+id/search_retry_button"
+                    style="@style/Widget.Material3.Button.TextButton"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:minHeight="48dp"
+                    android:layout_marginStart="8dp"
+                    android:text="@string/retry"
+                    android:textColor="@color/film_accent"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </LinearLayout>
+    </com.google.android.material.appbar.AppBarLayout>
+
+    <androidx.recyclerview.widget.RecyclerView
+        android:id="@+id/search_results"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        app:layout_behavior="@string/appbar_scrolling_view_behavior"
+        android:paddingStart="@dimen/film_shelf_gutter"
+        android:paddingEnd="@dimen/film_shelf_gutter"
+        android:paddingBottom="12dp"
+        android:clipToPadding="false"
+        android:scrollbars="vertical" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

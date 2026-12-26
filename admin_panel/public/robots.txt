@@ -1,8 +1,12 @@
 User-agent: *
-Allow: /app
-Allow: /privacy_policy.html
+Allow: /app/
 Allow: /app-ads.txt
+Allow: /privacy_policy.html
+Allow: /support.html
+Allow: /legal.html
+Disallow: /admin
+Disallow: /index.html
 Disallow: /js/
-Disallow: /css/
+
 
 Sitemap: https://ma-films.web.app/sitemap.xml

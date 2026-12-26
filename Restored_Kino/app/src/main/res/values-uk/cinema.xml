@@ -1,0 +1,27 @@
+<resources>
+    <string name="film_home">Головна</string>
+    <string name="film_search">Пошук</string>
+    <string name="film_library">Моє</string>
+    <string name="film_privacy">Конфіденційність</string>
+    <string name="film_privacy_choices">Налаштування конфіденційності реклами</string>
+    <string name="film_privacy_retry">Не вдалося відкрити налаштування. Спробуйте пізніше.</string>
+    <string name="film_privacy_missing">Політика конфіденційності зараз недоступна. Перевірте з’єднання.</string>
+    <string name="film_find">Знайти фільм</string>
+    <string name="film_feature">У центрі уваги</string>
+    <string name="film_latest">Нещодавно додані</string>
+    <string name="film_recent">Нещодавно відкривали</string>
+    <string name="film_more">Усі</string>
+    <string name="film_other">Інші фільми</string>
+    <string name="film_show_all">Показати всі фільми з добірки «%1$s»</string>
+    <string name="film_offline">Немає з’єднання</string>
+    <string name="film_offline_info">Підключіться до інтернету, щоб завантажити каталог.</string>
+    <string name="film_nothing">Тут поки немає фільмів</string>
+    <string name="film_nothing_info">Виберіть інший жанр або оновіть добірку.</string>
+    <string name="film_genres_all">Усі</string>
+    <string name="film_about">Про фільм</string>
+    <string name="film_save">Додати до вибраного</string>
+    <string name="film_unsave">Вилучити з вибраного</string>
+    <string name="film_return">Назад</string>
+    <string name="film_cached">Збережена добірка • Оновити</string>
+    <string name="film_search_offline">Перевірте з’єднання і повторіть спробу.</string>
+</resources>

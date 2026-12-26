@@ -6,7 +6,7 @@ import com.google.firebase.analytics.FirebaseAnalytics;
 
 public class AnalyticsUtil {
 
-    private static FirebaseAnalytics mFirebaseAnalytics;
+    private static volatile FirebaseAnalytics mFirebaseAnalytics;
 
     public static void init(Context context) {
         mFirebaseAnalytics = FirebaseAnalytics.getInstance(context);
@@ -31,33 +31,52 @@ public class AnalyticsUtil {
         mFirebaseAnalytics.logEvent(FirebaseAnalytics.Event.SELECT_CONTENT, bundle);
     }
 
-    public static void logVideoPlay(String movieId, String title) {
-        if (mFirebaseAnalytics == null) return;
-        Bundle bundle = new Bundle();
-        bundle.putString("movie_id", movieId);
-        bundle.putString("movie_title", title);
-        mFirebaseAnalytics.logEvent("watch_movie", bundle);
-    }
-
-    // Log Search
-    public static void logSearch(String query) {
-        if (mFirebaseAnalytics == null) return;
-        Bundle bundle = new Bundle();
-        bundle.putString(FirebaseAnalytics.Param.SEARCH_TERM, query);
-        mFirebaseAnalytics.logEvent(FirebaseAnalytics.Event.SEARCH, bundle);
-    }
-
-    // --- AD REVENUE TRACKING ---
-    public static void logAdRevenue(String adPlatform, String adSource, String adFormat, double revenue, String currency) {
-        if (mFirebaseAnalytics == null) return;
-
+    public static void logPlayback(String event, String id, String source) {
         Bundle params = new Bundle();
-        params.putString(FirebaseAnalytics.Param.AD_PLATFORM, adPlatform);
-        params.putString(FirebaseAnalytics.Param.AD_SOURCE, adSource);
-        params.putString(FirebaseAnalytics.Param.AD_FORMAT, adFormat);
+        if (id != null) params.putString(FirebaseAnalytics.Param.ITEM_ID, id);
+        params.putString("source_type", source);
+        logEvent(event, params);
+    }
+
+    public static void logSearchResults(int length, int results, boolean partial) {
+        Bundle params = new Bundle();
+        params.putLong("query_length", length);
+        params.putLong("result_count", results);
+        params.putLong("partial", partial ? 1 : 0);
+        logEvent("catalog_search", params);
+    }
+
+    // Only the SDK paid callback may emit the standard revenue event.
+    static void logAdRevenue(String network, String placement, String format, double revenue,
+                             String currency, String precision) {
+        if (mFirebaseAnalytics == null) return;
+        String unit = currency == null ? "" : currency.trim().toUpperCase(java.util.Locale.ROOT);
+        if (!Double.isFinite(revenue) || revenue < 0 || !unit.matches("[A-Z]{3}")) {
+            logDelivery(format, "invalid_value", placement);
+            return;
+        }
+        Bundle params = new Bundle();
+        params.putString(FirebaseAnalytics.Param.AD_PLATFORM, "Yodo1");
+        if (network != null && !network.trim().isEmpty() && !"null".equalsIgnoreCase(network.trim()))
+            params.putString(FirebaseAnalytics.Param.AD_SOURCE, network.trim());
+        params.putString("ad_placement", placement);
+        params.putString(FirebaseAnalytics.Param.AD_FORMAT, format);
         params.putDouble(FirebaseAnalytics.Param.VALUE, revenue);
-        params.putString(FirebaseAnalytics.Param.CURRENCY, currency != null ? currency : "USD");
+        params.putString(FirebaseAnalytics.Param.CURRENCY, unit);
+        if (precision != null && !precision.trim().isEmpty()) {
+            params.putString("revenue_precision", precision);
+        }
         mFirebaseAnalytics.logEvent(FirebaseAnalytics.Event.AD_IMPRESSION, params);
+    }
+
+    // Aggregate SDK lifecycle events only. Do not send raw exceptions, ad IDs, media URLs or user text.
+    static void logDelivery(String format, String stage, String placement) {
+        if (mFirebaseAnalytics == null) return;
+        Bundle params = new Bundle();
+        params.putString("ad_format", format);
+        params.putString("delivery_stage", stage);
+        if (placement != null) params.putString("ad_placement", placement);
+        mFirebaseAnalytics.logEvent("mas_delivery", params);
     }
 
     // Generic Event

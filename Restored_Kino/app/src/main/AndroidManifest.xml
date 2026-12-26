@@ -1,21 +1,32 @@
 <?xml version="1.0" encoding="utf-8"?>
-<manifest xmlns:android="http://schemas.android.com/apk/res/android">
+<manifest xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:tools="http://schemas.android.com/tools">
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
 
+    <!-- Android 12+ reads dataExtractionRules, Android 13+ reads localeConfig.
+         Earlier releases use fullBackupContent and the default locale handling. -->
     <application
+        tools:targetApi="33"
         android:name=".MyApplication"
         android:allowBackup="true"
+        android:fullBackupContent="@xml/film_backup"
+        android:dataExtractionRules="@xml/film_extraction"
+        android:localeConfig="@xml/film_locales"
         android:icon="@mipmap/ic_launcher"
         android:label="@string/app_name"
-        android:roundIcon="@mipmap/ic_launcher_round"
         android:supportsRtl="true"
         android:theme="@style/AppTheme"
         android:usesCleartextTraffic="true">
 
+        <!-- Explicit, deferred initialization, including Analytics, after the first frame. -->
+        <provider android:name="com.google.firebase.provider.FirebaseInitProvider"
+            android:authorities="${applicationId}.firebaseinitprovider" tools:node="remove" />
+
         <activity android:name=".MainActivity"
+            android:windowSoftInputMode="adjustResize"
             android:exported="true">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
@@ -24,7 +35,12 @@
         </activity>
 
         <activity android:name=".ActivityVideoDetail" />
-        <activity android:name=".ActivitySearch" />
+
+        <activity android:name=".YoutubePlayerActivity" android:exported="false"
+            android:configChanges="orientation|screenSize|smallestScreenSize|screenLayout|keyboardHidden"
+            android:theme="@style/AppTheme.Player" />
+        <activity android:name=".DirectPlayerActivity" android:exported="false"
+            android:theme="@style/AppTheme.Player" />
         <activity android:name=".ActivityPrivacyPolicy" />
 
         <meta-data

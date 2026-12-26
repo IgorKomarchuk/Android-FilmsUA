@@ -1,6 +1,6 @@
 import { initializeApp } from "firebase/app";
 import { getAuth, onAuthStateChanged, signInWithEmailAndPassword, signOut } from "firebase/auth";
-import { getFirestore, collection, query, orderBy, limit, getDocs, getDoc, doc, updateDoc, setDoc, addDoc, deleteDoc, getCountFromServer } from "firebase/firestore";
+import { getFirestore, collection, query, orderBy, documentId, startAfter, limit, getDocsFromServer as getDocs, getDocFromServer as getDoc, doc, updateDoc, setDoc, addDoc, deleteDoc, getCountFromServer } from "firebase/firestore";
 
 // --- CONFIGURATION ---
 const firebaseConfig = {
@@ -22,6 +22,11 @@ const state = {
     currentPage: 'dashboard',
     user: null,
     editingId: null,
+    editorVersion: 0,
+    viewVersion: 0,
+    reads: new Map(),
+    quotaUntil: 0,
+    audit: {},
     categories: [],
     movies: [] // Cache movies for search/analytics
 };
@@ -30,6 +35,7 @@ const state = {
 const elements = {
     loginOverlay: document.getElementById('login-overlay'),
     loginForm: document.getElementById('login-form'),
+    refreshBtn: document.getElementById('refresh-page'),
     logoutBtn: document.getElementById('logout-btn'),
     navItems: document.querySelectorAll('.sidebar-nav li'),
     pageTitle: document.getElementById('page-title'),
@@ -47,16 +53,37 @@ const elements = {
 
 const init = async () => {
     onAuthStateChanged(auth, async (user) => {
+        state.user = user;
+        elements.refreshBtn.disabled = true;
+        state.reads = new Map();
+        state.quotaUntil = 0;
+        state.viewVersion++;
+        state.categories = [];
+        invalidateMovies();
+        closeModal();
+        elements.modalFormContent.innerHTML = '';
+        elements.contentLoader.innerHTML = '';
+        elements.userEmail.innerText = user?.email || '';
         if (user) {
-            state.user = user;
             elements.loginOverlay.classList.add('hidden');
-            elements.userEmail.innerText = user.email;
-            await refreshCategories();
-            navigateTo('dashboard');
-        } else {
-            state.user = null;
-            elements.loginOverlay.classList.remove('hidden');
+            return navigateTo('dashboard');
         }
+        elements.loginOverlay.classList.remove('hidden');
+    });
+
+    elements.refreshBtn.addEventListener('click', () => {
+        if (!state.user || elements.refreshBtn.disabled) return;
+        const page = state.currentPage;
+        if (page === 'settings') state.reads.delete('settings');
+        else {
+            state.reads.delete('categories');
+            if (page === 'movies') invalidateMovies(false);
+            if (page === 'dashboard') {
+                state.reads.delete('count');
+                state.audit = {};
+            }
+        }
+        return renderPage(page);
     });
 
     elements.navItems.forEach(item => {
@@ -84,18 +111,57 @@ const init = async () => {
     elements.logoutBtn.addEventListener('click', () => signOut(auth));
 };
 
-const refreshCategories = async () => {
+// Keep only the active admin's handful of page reads in memory. No timers,
+// persistent cache or automatic retries. A pending request is shared too.
+const freshnessMs = 60_000;
+const quotaMessage = 'Квота чтения исчерпана. Повторите позже.';
+
+const readFromServer = async load => {
+    const session = state.reads;
+    if (Date.now() < state.quotaUntil) throw new Error(quotaMessage);
     try {
-        const snap = await getDocs(collection(db, "categories"));
-        state.categories = [];
-        snap.forEach(d => state.categories.push({ id: d.id, ...d.data() }));
-    } catch (e) {
-        alert("Categories Read Error: " + e.message);
-        console.error(e);
+        return await load();
+    } catch (error) {
+        if (error.code === 'resource-exhausted' && session === state.reads) {
+            state.quotaUntil = Date.now() + freshnessMs;
+            throw new Error(quotaMessage);
+        }
+        throw error;
+    }
+};
+
+const sharedRead = (key, load) => {
+    const reads = state.reads;
+    const current = reads.get(key);
+    if (current && Date.now() < current.expires) return current.promise;
+    const entry = { expires: Infinity };
+    entry.promise = readFromServer(load).then(result => {
+        entry.expires = Date.now() + freshnessMs;
+        return result;
+    }, error => {
+        if (reads.get(key) === entry) reads.delete(key);
+        throw error;
+    });
+    reads.set(key, entry);
+    return entry.promise;
+};
+
+const invalidateMovies = (countChanged = true) => {
+    state.reads.delete('movies');
+    if (countChanged) state.reads.delete('count');
+    state.movies = [];
+    state.audit = {};
+};
+
+const refreshCategories = async (version = state.viewVersion) => {
+    const snap = await sharedRead('categories', () => getDocs(collection(db, 'categories')));
+    if (version === state.viewVersion) {
+        state.categories = snap.docs.map(d => ({ ...d.data(), id: d.id }));
     }
 };
 
 const navigateTo = (page) => {
+    if (!state.user) return;
     state.currentPage = page;
     elements.navItems.forEach(item => {
         item.classList.toggle('active', item.getAttribute('data-page') === page);
@@ -110,36 +176,41 @@ const navigateTo = (page) => {
         settings: 'Настройки Системы'
     };
     elements.pageTitle.innerText = titles[page] || 'Фильмы Online';
-    renderPage(page);
+    return renderPage(page);
 };
 
 const renderPage = async (page) => {
+    const version = ++state.viewVersion;
+    elements.refreshBtn.disabled = true;
     elements.contentLoader.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
     try {
+        if (['dashboard', 'movies', 'categories'].includes(page)) {
+            await refreshCategories(version);
+            if (version !== state.viewVersion) return;
+        }
         switch(page) {
-            case 'dashboard': await renderDashboard(); break;
-            case 'movies': await renderMoviesList(); break;
-            case 'categories': await renderCategories(); break;
-            case 'settings': await renderSettings(); break;
+            case 'dashboard': await renderDashboard(version); break;
+            case 'movies': await renderMoviesList(version); break;
+            case 'categories': renderCategories(); break;
+            case 'settings': await renderSettings(version); break;
             default:
                 elements.contentLoader.innerHTML = `<div class="empty-state"><h3>Модуль "${page}" находится в разработке...</h3></div>`;
         }
-    } catch (e) {
-        alert("CRITICAL UI ERROR: " + e.message);
-        elements.contentLoader.innerHTML = `<p class="error">Ошибка системы: ${e.message}</p>`;
+    } catch (error) {
+        if (version !== state.viewVersion) return;
+        elements.contentLoader.innerHTML = `<p class="error">Ошибка загрузки: ${escapeHtml(error.message)}</p>`;
+    } finally {
+        if (version === state.viewVersion) elements.refreshBtn.disabled = false;
     }
 };
 
 // --- PAGE MODULES ---
 
-const renderDashboard = async () => {
-    try {
-        const moviesColl = collection(db, "movies");
-        const catsColl = collection(db, "categories");
-        const moviesCount = await getCountFromServer(moviesColl);
-        const catsCount = await getCountFromServer(catsColl);
-        
-        elements.contentLoader.innerHTML = `
+const renderDashboard = async version => {
+    const moviesCount = await sharedRead('count', () => getCountFromServer(collection(db, 'movies')));
+    if (version !== state.viewVersion) return;
+
+    elements.contentLoader.innerHTML = `
             <div class="dashboard-grid">
                 <div class="stat-card glass-container">
                     <div class="stat-card-header">
@@ -167,7 +238,7 @@ const renderDashboard = async () => {
                         <span class="status-badge">Schema</span>
                     </div>
                     <div class="stat-info">
-                        <h3>${catsCount.data().count}</h3>
+                        <h3>${state.categories.length}</h3>
                         <p>Managed Clusters</p>
                     </div>
                 </div>
@@ -175,11 +246,11 @@ const renderDashboard = async () => {
             <div class="dashboard-grid" style="margin-top: 2rem; grid-template-columns: 1fr;">
                 <div class="stat-card glass-container" style="flex-direction: row; justify-content: space-between; align-items: center; padding: 1.5rem 2rem;">
                     <div class="stat-info">
-                        <h3 style="font-size: 1.5rem;">Авто-Очистка Библиотеки</h3>
-                        <p>Интеллектуальный поиск и удаление фильмов с недоступными (удаленными) YouTube видео</p>
+                        <h3 style="font-size: 1.5rem;">Проверка ссылок</h3>
+                        <p>До 100 ссылок за запуск, без удаления. Воспроизведение не проверяется. «Обновить» сбрасывает позицию проверки.</p>
                     </div>
                     <button class="btn-primary" id="btn-run-cleaner" style="background: linear-gradient(135deg, #ef4444 0%, #f43f5e 100%);">
-                        <ion-icon name="trash" style="margin-right: 6px;"></ion-icon> Запустить проверку
+                        <ion-icon name="search" style="margin-right: 6px;"></ion-icon> Запустить проверку
                     </button>
                 </div>
             </div>
@@ -187,66 +258,49 @@ const renderDashboard = async () => {
                 <canvas id="analyticsChart"></canvas>
             </div>
         `;
-        renderChart();
+    renderChart();
 
-        // Attach cleaner listener
-        const clnBtn = document.getElementById('btn-run-cleaner');
-        if(clnBtn) clnBtn.addEventListener('click', runCleanerLocal);
-        
-    } catch (e) { console.error(e); }
+    const clnBtn = document.getElementById('btn-run-cleaner');
+    clnBtn.addEventListener('click', runCleanerLocal);
+    clnBtn.innerText = auditLabel();
 };
 
+const auditLabel = () => state.audit.next ? 'Проверить следующие 100' : 'Проверить до 100 фильмов';
+
 const runCleanerLocal = async () => {
+    const audit = state.audit;
+    const version = state.viewVersion;
+    if (!state.user || audit.running || !confirm(auditLabel() + '? Данные не изменятся.')) return;
     const btn = document.getElementById('btn-run-cleaner');
-    if(!confirm("Запустить сканирование всей базы? (Это может занять пару минут)")) return;
-    
+    audit.running = true;
     btn.disabled = true;
-    btn.innerHTML = '<ion-icon name="sync" style="animation: spin 1s linear infinite; margin-right: 6px;"></ion-icon> Идет сканирование...';
-    
-    const getYoutubeId = (url) => {
-        if (!url) return null;
-        const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-        const match = url.match(regExp);
-        return (match && match[2].length === 11) ? match[2] : null;
-    };
-
-    const checkAlive = (ytId) => new Promise(res => {
-        const img = new Image();
-        img.onload = () => res(true);
-        img.onerror = () => res(false);
-        img.src = `https://img.youtube.com/vi/${ytId}/mqdefault.jpg`;
-    });
-
+    btn.innerText = 'Проверка…';
     try {
-        const snap = await getDocs(collection(db, "movies"));
-        let deadCount = 0;
-        
-        for(let docSnap of snap.docs) {
-            const data = docSnap.data();
-            const url = data.video_url || data.url || '';
-            const ytId = getYoutubeId(url);
-            let isDead = false;
-            
-            if (ytId) {
-                const alive = await checkAlive(ytId);
-                if(!alive) isDead = true;
-            } else if (!url.startsWith('http')) {
-                isDead = true;
-            }
-            
-            if(isDead) {
-                console.log("Auto-Deleted dead item:", docSnap.id);
-                await deleteDoc(doc(db, "movies", docSnap.id));
-                deadCount++;
-            }
+        const pageSize = 100;
+        // Reuse the previous lookahead rather than charging for that row twice.
+        const constraints = [orderBy(documentId())];
+        if (audit.next) constraints.push(startAfter(audit.next));
+        constraints.push(limit(audit.next ? pageSize : pageSize + 1));
+        const snap = await readFromServer(() => getDocs(query(collection(db, 'movies'), ...constraints)));
+        if (version !== state.viewVersion || audit !== state.audit) return;
+        const docs = audit.next ? [audit.next, ...snap.docs] : snap.docs;
+        const page = docs.slice(0, pageSize);
+        const invalid = page.filter(item => !parseVideoSource(editorSource(item.data())));
+        audit.next = docs[pageSize];
+        alert([
+            'Проверено ссылок на этой странице: ' + page.length + '. Требуют проверки: ' + invalid.length + '.',
+            invalid.length ? 'Примеры ID: ' + invalid.slice(0, 20).map(item => item.id).join(', ') : '',
+            audit.next ? 'Это только часть каталога. Для продолжения запустите следующую проверку.' : 'Конец каталога.',
+            'Воспроизведение не проверялось. Данные не изменены.',
+        ].filter(Boolean).join('\n'));
+    } catch (error) {
+        if (version === state.viewVersion && audit === state.audit) {
+            alert('Проверка прервана. Данные не изменены. ' + error.message);
         }
-        alert(`Сканирование завершено! Найдено и удалено мертвых фильмов: ${deadCount}`);
-    } catch(e) {
-        alert("Ошибка сканирования: " + e.message);
-        console.error(e);
     } finally {
+        audit.running = false;
         btn.disabled = false;
-        btn.innerHTML = '<ion-icon name="trash" style="margin-right: 6px;"></ion-icon> Запустить проверку';
+        btn.innerText = auditLabel();
     }
 };
 
@@ -284,12 +338,15 @@ const renderChart = async () => {
     });
 };
 
-const renderMoviesList = async () => {
+const renderMoviesList = async (version = state.viewVersion) => {
+    const snap = await sharedRead('movies', () => getDocs(query(collection(db, 'movies'), limit(50))));
+    if (version !== state.viewVersion) return;
+    state.movies = snap.docs.map(doc => ({ ...doc.data(), id: doc.id }));
     elements.contentLoader.innerHTML = `
         <div class="toolbar">
             <div class="search-wrapper">
                 <ion-icon name="search-outline"></ion-icon>
-                <input type="text" id="movie-search" placeholder="Поиск в библиотеке..." class="search-input">
+                <input type="text" id="movie-search" placeholder="Поиск среди первых 50 фильмов..." class="search-input">
             </div>
             <button class="btn-primary" id="add-movie-btn"><ion-icon name="add-circle"></ion-icon> Добавить новый фильм</button>
         </div>
@@ -313,22 +370,11 @@ const renderMoviesList = async () => {
     
     document.getElementById('add-movie-btn').onclick = () => openMovieEditor();
 
-    const loadMovies = async (filter = '') => {
-        tbody.innerHTML = '<tr><td colspan="4" style="text-align:center; padding: 2rem;">Загрузка данных из облака...</td></tr>';
-        try {
-            const q = query(collection(db, "movies"), limit(50));
-            const snap = await getDocs(q);
-            state.movies = snap.docs.map(doc => ({ id: doc.id, ...doc.data() }));
-            renderMovieRows(filter);
-        } catch (err) {
-            tbody.innerHTML = `<tr><td colspan="4" style="text-align:center; padding: 2rem; color: #ef4444;">Ошибка: ${err.message}</td></tr>`;
-        }
-    };
-
     const renderMovieRows = (filter = '') => {
         tbody.innerHTML = '';
-        const filtered = state.movies.filter(m => 
-            (m.video_title || m.title || '').toLowerCase().includes(filter.toLowerCase())
+        const normalizedFilter = normalizeSearch(filter);
+        const filtered = state.movies.filter(movie =>
+            normalizeSearch(firstText(movie.video_title, movie.title)).includes(normalizedFilter)
         );
 
         if (filtered.length === 0) {
@@ -338,17 +384,17 @@ const renderMoviesList = async () => {
 
         filtered.forEach(movie => {
             const tr = document.createElement('tr');
-            const catObj = state.categories.find(c => String(c.id) === String(movie.cat_id));
+            const catObj = findCategory(movie.cat_id);
             const catName = getCategoryName(catObj);
-            const thumbSource = movie.video_thumbnail || movie.thumbnail || getYoutubeThumbnail(movie.video_url || movie.url);
-            
+            const thumbSource = firstText(movie.video_thumbnail, movie.thumbnail) || getYoutubeThumbnail(editorSource(movie)) || '/assets/placeholder.png';
+            const movieId = escapeHtml(movie.id);
             tr.innerHTML = `
-                <td><img src="${thumbSource}" style="width: 48px; height: 64px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);" onerror="this.src='assets/placeholder.png'"></td>
-                <td><div style="font-weight:700; color:white;">${movie.video_title || movie.title}</div><small style="color:var(--text-secondary)">UID: ${movie.id}</small></td>
-                <td><span class="status-badge" style="background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7);">${catName}</span></td>
+                <td><img src="${escapeHtml(thumbSource)}" style="width: 48px; height: 64px; object-fit: cover; border-radius: 8px; box-shadow: 0 4px 10px rgba(0,0,0,0.3);" onerror="this.onerror=null; this.src='/assets/placeholder.png'"></td>
+                <td><div style="font-weight:700; color:white;">${escapeHtml(firstText(movie.video_title, movie.title))}</div><small style="color:var(--text-secondary)">UID: ${movieId}</small></td>
+                <td><span class="status-badge" style="background:rgba(255,255,255,0.03); color:rgba(255,255,255,0.7);">${escapeHtml(catName)}</span></td>
                 <td>
-                    <button class="btn-icon edit-btn" data-id="${movie.id}" title="Изменить"><ion-icon name="create"></ion-icon></button>
-                    <button class="btn-icon delete-btn" style="color:#ef4444;" data-id="${movie.id}" title="Удалить"><ion-icon name="trash"></ion-icon></button>
+                    <button class="btn-icon edit-btn" data-id="${movieId}" title="Изменить"><ion-icon name="create"></ion-icon></button>
+                    <button class="btn-icon delete-btn" style="color:#ef4444;" data-id="${movieId}" title="Удалить"><ion-icon name="trash"></ion-icon></button>
                 </td>
             `;
             tbody.appendChild(tr);
@@ -359,10 +405,10 @@ const renderMoviesList = async () => {
     };
 
     searchInput.addEventListener('input', (e) => renderMovieRows(e.target.value));
-    await loadMovies();
+    renderMovieRows();
 };
 
-const renderCategories = async () => {
+const renderCategories = () => {
     elements.contentLoader.innerHTML = `
         <div class="toolbar"><button class="btn-primary">+ Создать категорию</button></div>
         <div class="table-container glass-container">
@@ -373,13 +419,12 @@ const renderCategories = async () => {
         </div>
     `;
     const tbody = document.getElementById('cats-tbody');
-    await refreshCategories();
     state.categories.forEach(cat => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td><img src="${cat.image || cat.category_image}" style="width: 40px; height: 40px; border-radius: 12px;"></td>
-            <td><small>${cat.id}</small></td>
-            <td><div style="font-weight:700;">${getCategoryName(cat)}</div></td>
+            <td><img src="${escapeHtml(cat.image || cat.category_image)}" style="width: 40px; height: 40px; border-radius: 12px;"></td>
+            <td><small>${escapeHtml(categoryKey(cat))}</small></td>
+            <td><div style="font-weight:700;">${escapeHtml(getCategoryName(cat))}</div></td>
             <td><button class="btn-icon"><ion-icon name="options"></ion-icon></button></td>
         `;
         tbody.appendChild(tr);
@@ -387,80 +432,123 @@ const renderCategories = async () => {
 };
 
 const openMovieEditor = async (movieId = null) => {
+    const version = ++state.editorVersion;
     state.editingId = movieId;
     elements.modalTitle.innerText = movieId ? 'Редактирование данных' : 'Регистрация нового контента';
     elements.modalFormContent.innerHTML = '<div class="loading-spinner"><div class="spinner"></div></div>';
     elements.modalOverlay.classList.add('active');
 
-    let movieData = { video_title: '', video_url: '', video_description: '', video_thumbnail: '', cat_id: '' };
+    const saveBtn = document.getElementById('save-modal');
+    saveBtn.innerText = 'Сохранить изменения';
+    saveBtn.disabled = true;
+    let movieData = {};
     if (movieId) {
-        const snap = await getDoc(doc(db, "movies", movieId));
-        if (snap.exists()) movieData = snap.data();
+        try {
+            const snap = await readFromServer(() => getDoc(doc(db, 'movies', movieId)));
+            if (version !== state.editorVersion) return;
+            if (!snap.exists()) throw new Error('Фильм не найден.');
+            movieData = snap.data();
+        } catch (error) {
+            if (version !== state.editorVersion) return;
+            closeModal();
+            alert('Ошибка загрузки фильма: ' + error.message);
+            return;
+        }
     }
 
-    const catOptions = state.categories.map(c => `<option value="${c.id}" ${String(c.id) === String(movieData.cat_id) ? 'selected' : ''}>${getCategoryName(c)}</option>`).join('');
+    const catOptions = state.categories.map(c =>
+        `<option value="${escapeHtml(categoryKey(c))}">${escapeHtml(getCategoryName(c))}</option>`
+    ).join('');
 
     elements.modalFormContent.innerHTML = `
-        <div class="form-group"><label>Название фильма</label><input type="text" id="edit-title" value="${movieData.video_title || ''}" class="search-input" required></div>
+        <div class="form-group"><label>Название фильма</label><input type="text" id="edit-title" class="search-input" required></div>
         <div class="form-group">
             <label>Жанр / Категория</label>
             <select id="edit-cat" class="search-input" required><option value="">Выберите жанр...</option>${catOptions}</select>
         </div>
-        <input type="hidden" id="edit-thumb" value="${movieData.video_thumbnail || ''}">
-        <div class="form-group"><label>Ссылка на видео (Stream URL)</label><input type="text" id="edit-url" value="${movieData.video_url || ''}" class="search-input" required placeholder="Вставьте ссылку на YouTube..."></div>
-        <div class="form-group"><label>Описание фильма</label><textarea id="edit-desc" class="search-input">${movieData.video_description || ''}</textarea></div>
+        <input type="hidden" id="edit-thumb">
+        <div class="form-group"><label>Ссылка на YouTube или прямой поток HTTP(S)</label><input type="url" id="edit-url" class="search-input" required></div>
+        <div class="form-group"><label>Описание фильма</label><textarea id="edit-desc" class="search-input"></textarea></div>
     `;
 
-    document.getElementById('edit-url').oninput = (e) => {
-        const thumb = getYoutubeThumbnail(e.target.value);
-        if (thumb) {
-            document.getElementById('edit-thumb').value = thumb;
-        }
-    };
+    document.getElementById('edit-title').value = firstText(movieData.video_title, movieData.title);
+    document.getElementById('edit-url').value = editorSource(movieData);
+    const selected = findCategory(movieData.cat_id);
+    document.getElementById('edit-cat').value = selected ? categoryKey(selected) : '';
+    document.getElementById('edit-thumb').value = firstText(movieData.video_thumbnail, movieData.thumbnail);
+    document.getElementById('edit-desc').value = firstText(movieData.video_description, movieData.description);
+    saveBtn.disabled = false;
 };
 
 const handleSaveMovie = async (e) => {
     e.preventDefault();
     const saveBtn = document.getElementById('save-modal');
-    saveBtn.innerText = 'Syncing...';
+    if (saveBtn.disabled) return;
+    const version = state.editorVersion;
+    const session = state.reads;
+    saveBtn.innerText = 'Сохранение…';
     saveBtn.disabled = true;
-
-    const selectedCatId = String(document.getElementById('edit-cat').value);
-    const selectedCat = state.categories.find(c => String(c.id) === selectedCatId);
-    const categoryName = getCategoryName(selectedCat);
-
-    const data = {
-        video_title: document.getElementById('edit-title').value,
-        cat_id: selectedCatId,
-        category_name: categoryName,
-        video_thumbnail: document.getElementById('edit-thumb').value,
-        video_url: document.getElementById('edit-url').value,
-        video_description: document.getElementById('edit-desc').value,
-        date_time: new Date().toISOString()
-    };
-
     try {
-        if (state.editingId) await updateDoc(doc(db, "movies", state.editingId), data);
-        else await addDoc(collection(db, "movies"), data);
-        closeModal();
-        renderMoviesList();
-    } catch (e) { alert("Matrix Sync Error: " + e.message); }
-    finally { saveBtn.innerText = 'Save Changes'; saveBtn.disabled = false; }
-};
+        const title = document.getElementById('edit-title').value.trim();
+        if (!title) throw new Error('Укажите название фильма.');
+        const source = parseVideoSource(document.getElementById('edit-url').value);
+        if (!source) throw new Error('Укажите ссылку на видео YouTube или прямой поток HTTP(S).');
+        const category = findCategory(document.getElementById('edit-cat').value);
+        if (!category) throw new Error('Выберите категорию.');
 
-const handleDeleteMovie = async (id) => {
-    if (confirm('Permanently wipe this data asset?')) {
-        await deleteDoc(doc(db, "movies", id));
-        renderMoviesList();
+        const description = document.getElementById('edit-desc').value;
+        const cover = document.getElementById('edit-thumb').value;
+        const autoCover = /^https?:\/\/(?:img\.youtube\.com|i\.ytimg\.com)\/vi\//i.test(cover);
+        const thumbnail = cover && !autoCover ? cover : getYoutubeThumbnail(source.url);
+        const searchTitle = normalizeSearch(title);
+        const data = {
+            video_title: title, title,
+            search_title: searchTitle,
+            search_terms: [...new Set(searchTitle.split(' '))],
+            video_url: source.url, url: source.url,
+            video_type: source.type, type: source.type,
+            video_id: source.id,
+            video_thumbnail: thumbnail, thumbnail,
+            video_description: description, description,
+            cat_id: categoryKey(category),
+            category_name: getCategoryName(category),
+        };
+        const editingId = state.editingId;
+        if (editingId) await updateDoc(doc(db, 'movies', editingId), data);
+        else await addDoc(collection(db, 'movies'), { ...data, date_time: new Date().toISOString() });
+        if (session !== state.reads) return;
+        invalidateMovies(!editingId);
+        if (version === state.editorVersion) closeModal();
+        if (state.currentPage === 'movies') await renderPage('movies');
+    } catch (error) {
+        if (session === state.reads) alert('Ошибка сохранения: ' + error.message);
+    } finally {
+        if (version === state.editorVersion) {
+            saveBtn.innerText = 'Сохранить изменения';
+            saveBtn.disabled = false;
+        }
     }
 };
 
-const renderSettings = async () => {
+const handleDeleteMovie = async (id) => {
+    const session = state.reads;
+    if (!confirm('Permanently wipe this data asset?')) return;
     try {
-        const docSnap = await getDoc(doc(db, "settings", "config"));
-        const config = docSnap.exists() ? docSnap.data() : {};
-        
-        elements.contentLoader.innerHTML = `
+        await deleteDoc(doc(db, "movies", id));
+        if (session !== state.reads) return;
+        invalidateMovies();
+        if (state.currentPage === 'movies') await renderPage('movies');
+    } catch (error) {
+        if (session === state.reads) alert('Ошибка удаления: ' + error.message);
+    }
+};
+
+const renderSettings = async version => {
+    const docSnap = await sharedRead('settings', () => getDoc(doc(db, 'settings', 'config')));
+    if (version !== state.viewVersion) return;
+    const config = docSnap.exists() ? docSnap.data() : {};
+
+    elements.contentLoader.innerHTML = `
             <div class="settings-container glass-container">
                 <form id="settings-form">
                     <div class="settings-section">
@@ -577,13 +665,14 @@ const renderSettings = async () => {
             </div>
         `;
 
-        document.getElementById('settings-form').onsubmit = handleSaveSettings;
-    } catch (e) { console.error(e); }
+    document.getElementById('settings-form').onsubmit = handleSaveSettings;
 };
 
 const handleSaveSettings = async (e) => {
     e.preventDefault();
+    const session = state.reads;
     const btn = document.getElementById('save-settings-btn');
+    const passwordEntered = !!document.getElementById('set-admin-pass').value;
     btn.innerText = 'Synchronizing...';
     btn.disabled = true;
 
@@ -618,40 +707,108 @@ const handleSaveSettings = async (e) => {
         // Save config to Firestore (setDoc+merge creates the doc if it doesn't exist)
         await setDoc(doc(db, "settings", "config"), configData, { merge: true });
 
-        // Handle Admin Credentials update (simulated as Firebase Auth handles this securely)
-        const password = document.getElementById('set-admin-pass').value;
-        if (password) {
+        if (session !== state.reads) return;
+        session.delete('settings');
+        if (passwordEntered) {
             alert("Для смены пароля/почты используйте Firebase Console (Безопасность). Прочие настройки сохранены!");
         } else {
             alert("Система успешно синхронизирована!");
         }
 
     } catch (err) {
-        alert("Ошибка сохранения: " + err.message);
+        if (session === state.reads) alert("Ошибка сохранения: " + err.message);
     } finally {
         btn.innerText = 'Сохранить настройки';
         btn.disabled = false;
     }
 };
 
-const closeModal = () => elements.modalOverlay.classList.remove('active');
+const closeModal = () => {
+    state.editorVersion++;
+    state.editingId = null;
+    elements.modalOverlay.classList.remove('active');
+};
 
 // --- HELPERS ---
+// Android prefers a nonzero cid. Old records may still store the document ID.
+const categoryKey = category => {
+    const cid = String(category.cid ?? '').trim();
+    return cid && cid !== '0' ? cid : String(category.id);
+};
+
+const findCategory = id => {
+    const key = String(id ?? '').trim();
+    return state.categories.find(c => categoryKey(c) === key)
+        || state.categories.find(c => String(c.id) === key);
+};
+
 const getCategoryName = (cat) => {
     if (!cat) return 'Unknown';
     return cat.category_name || cat.name || cat.title || `ID: ${cat.id}`;
 };
 
-const getYoutubeId = (url) => {
-    if (!url) return null;
-    const regExp = /^.*(youtu.be\/|v\/|u\/\w\/|embed\/|watch\?v=|&v=)([^#&?]*).*/;
-    const match = url.match(regExp);
-    return (match && match[2].length === 11) ? match[2] : null;
+const firstText = (...values) =>
+    values.find(value => typeof value === 'string' && value.trim()) || '';
+
+const normalizeSearch = title =>
+    title.normalize('NFC').toLocaleLowerCase('ru').replace(/ё/g, 'е').trim().replace(/\s+/g, ' ');
+
+const escapeHtml = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+    '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[ch]);
+
+const isYoutubeId = id => typeof id === 'string' && /^[\w-]{11}$/.test(id);
+
+const editorSource = movie => {
+    const raw = [movie.video_url, movie.url].find(value =>
+        typeof value === 'string' && value.trim() && value.trim().toLowerCase() !== 'null'
+    )?.trim() || '';
+    const type = firstText(movie.video_type, movie.type).trim().toLowerCase();
+    const id = raw || movie.video_id;
+    if ((type === 'youtube' || (!type && !raw)) && isYoutubeId(id)) {
+        return 'https://www.youtube.com/watch?v=' + id;
+    }
+    return raw;
 };
 
-const getYoutubeThumbnail = (url) => {
-    const id = getYoutubeId(url);
-    return id ? `https://img.youtube.com/vi/${id}/hqdefault.jpg` : '';
+// Validate only the source format. Use the raw path and query like Android URI,
+// since URL normalizes dot segments and decodes percent-encoded query values.
+const parseVideoSource = raw => {
+    const url = firstText(raw).trim();
+    const parts = /^https?:\/\/([^/?#]+)([^?#]*)/i.exec(url);
+    if (!parts || !/^[a-z0-9.\-:\[\]]+$/i.test(parts[1])) return null;
+    if (/[\s\\<>"{}|^\x60]|%(?![0-9a-f]{2})/i.test(url)) return null;
+    let parsed;
+    try {
+        parsed = new URL(url);
+    } catch {
+        return null;
+    }
+    const host = parsed.hostname;
+    if (!host || host.endsWith('.') || parsed.username || parsed.password) return null;
+    const path = parts[2];
+    let id;
+    if (host === 'youtu.be' || host === 'www.youtu.be') {
+        id = path.slice(1).replace(/\/$/, '');
+    } else if (/^(?:(?:www|m|music)\.)?youtube\.com$/.test(host)) {
+        if (path === '/watch') {
+            const ids = parsed.search.slice(1).split('&').filter(param => param.startsWith('v='));
+            if (ids.length === 1) id = ids[0].slice(2);
+        } else {
+            id = path.match(/^\/(?:shorts|embed|live|v)\/([\w-]+)\/?$/)?.[1];
+        }
+    } else if (/^(?:www\.)?youtube-nocookie\.com$/.test(host)) {
+        id = path.match(/^\/embed\/([\w-]+)\/?$/)?.[1];
+    } else {
+        if (/(^|\.)(youtube\.com|youtu\.be|youtube-nocookie\.com)(\.|$)/.test(host)) return null;
+        return { url, id: '', type: 'direct' };
+    }
+    return isYoutubeId(id) ? { url, id, type: 'youtube' } : null;
+};
+
+const getYoutubeThumbnail = url => {
+    const id = parseVideoSource(url)?.id;
+    return id ? 'https://img.youtube.com/vi/' + id + '/hqdefault.jpg' : '';
 };
 
 init();

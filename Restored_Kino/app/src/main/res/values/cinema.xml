@@ -1,0 +1,27 @@
+<resources>
+    <string name="film_home">Главная</string>
+    <string name="film_search">Поиск</string>
+    <string name="film_library">Моё</string>
+    <string name="film_privacy">Конфиденциальность</string>
+    <string name="film_privacy_choices">Настройки конфиденциальности рекламы</string>
+    <string name="film_privacy_retry">Не удалось открыть настройки. Повторите попытку позже.</string>
+    <string name="film_privacy_missing">Политика конфиденциальности сейчас недоступна. Проверьте подключение.</string>
+    <string name="film_find">Найти фильм</string>
+    <string name="film_feature">В центре внимания</string>
+    <string name="film_latest">Недавно добавлены</string>
+    <string name="film_recent">Недавно открывали</string>
+    <string name="film_more">Все</string>
+    <string name="film_other">Другие фильмы</string>
+    <string name="film_show_all">Показать все фильмы из подборки «%1$s»</string>
+    <string name="film_offline">Нет подключения</string>
+    <string name="film_offline_info">Подключитесь к интернету, чтобы загрузить каталог.</string>
+    <string name="film_nothing">Здесь пока нет фильмов</string>
+    <string name="film_nothing_info">Выберите другой жанр или обновите подборку.</string>
+    <string name="film_genres_all">Все</string>
+    <string name="film_about">О фильме</string>
+    <string name="film_save">Добавить в избранное</string>
+    <string name="film_unsave">Убрать из избранного</string>
+    <string name="film_return">Назад</string>
+    <string name="film_cached">Сохранённая подборка • Обновить</string>
+    <string name="film_search_offline">Проверьте подключение и повторите попытку.</string>
+</resources>

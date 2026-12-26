@@ -4,15 +4,11 @@ import android.content.Context;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
-import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
 
-import com.bumptech.glide.Glide;
 import com.film.tube.models.Video;
-import com.yodo1.mas.nativeads.Yodo1MasNativeAdView;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -38,18 +34,11 @@ public class AdapterRecommended extends RecyclerView.Adapter<RecyclerView.ViewHo
     }
 
     public void setVideos(List<Video> videos) {
-        items.clear();
-        items.addAll(videos);
-        if (Yodo1Ads.getSettings().nativeEnabled()) {
-            insertAd(Yodo1Ads.nativeRecommendedIndex());
+        List<Object> next = new ArrayList<>(videos);
+        if (!next.isEmpty() && Yodo1Ads.canLoadNative()) {
+            next.add(Math.min(Yodo1Ads.nativeRecommendedIndex(), next.size()), NATIVE_AD_MARKER);
         }
-        notifyDataSetChanged();
-    }
-
-    private void insertAd(int positionOffset) {
-        if (items.isEmpty()) return;
-        int index = Math.min(positionOffset, items.size());
-        items.add(index, NATIVE_AD_MARKER);
+        AdapterRows.replace(this, items, next, AdapterRows::sameMovie, (before, after) -> before == after);
     }
 
     @Override
@@ -61,8 +50,7 @@ public class AdapterRecommended extends RecyclerView.Adapter<RecyclerView.ViewHo
     @Override
     public RecyclerView.ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
         if (viewType == TYPE_AD) {
-            View view = LayoutInflater.from(context).inflate(R.layout.item_recommended_ad, parent, false);
-            return new AdViewHolder(view);
+            return new NativeAdHolder(parent, R.layout.item_recommended_ad, "recommended_native");
         }
         View view = LayoutInflater.from(context).inflate(R.layout.item_video, parent, false);
         return new VideoViewHolder(view);
@@ -72,22 +60,9 @@ public class AdapterRecommended extends RecyclerView.Adapter<RecyclerView.ViewHo
     public void onBindViewHolder(@NonNull RecyclerView.ViewHolder holder, int position) {
         if (getItemViewType(position) == TYPE_VIDEO) {
             Video video = (Video) items.get(position);
-            VideoViewHolder vh = (VideoViewHolder) holder;
-
-            vh.title.setText(video.getDisplayTitle());
-            vh.category.setText(video.category_name != null ? video.category_name : "");
-
-            Glide.with(context)
-                    .load(video.getDisplayThumbnail())
-                    .placeholder(R.drawable.placeholder)
-                    .centerCrop()
-                    .into(vh.thumbnail);
-
-            vh.itemView.setOnClickListener(v -> listener.onItemClick(video));
+            FilmUi.bindCard(holder.itemView, video, v -> listener.onItemClick(video));
         } else {
-            if (Yodo1Ads.canLoadNative()) {
-                ((AdViewHolder) holder).nativeAdView.loadAd();
-            }
+            ((NativeAdHolder) holder).bind();
         }
     }
 
@@ -96,24 +71,15 @@ public class AdapterRecommended extends RecyclerView.Adapter<RecyclerView.ViewHo
         return items.size();
     }
 
-    public static class VideoViewHolder extends RecyclerView.ViewHolder {
-        ImageView thumbnail;
-        TextView title, category;
-
-        public VideoViewHolder(@NonNull View itemView) {
+    private static class VideoViewHolder extends RecyclerView.ViewHolder {
+        VideoViewHolder(@NonNull View itemView) {
             super(itemView);
-            thumbnail = itemView.findViewById(R.id.video_thumbnail);
-            title = itemView.findViewById(R.id.video_title);
-            category = itemView.findViewById(R.id.category_name);
         }
     }
 
-    public static class AdViewHolder extends RecyclerView.ViewHolder {
-        Yodo1MasNativeAdView nativeAdView;
-
-        public AdViewHolder(@NonNull View itemView) {
-            super(itemView);
-            nativeAdView = itemView.findViewById(R.id.native_ad_view);
-        }
+    @Override
+    public void onViewRecycled(@NonNull RecyclerView.ViewHolder holder) {
+        if (holder instanceof NativeAdHolder) ((NativeAdHolder) holder).recycle();
+        super.onViewRecycled(holder);
     }
 }

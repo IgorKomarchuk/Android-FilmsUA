@@ -3,65 +3,53 @@ package com.film.tube;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
-import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.recyclerview.widget.RecyclerView;
-
 import com.film.tube.models.Category;
-import com.bumptech.glide.Glide;
-
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Objects;
 
-public class AdapterCategory extends RecyclerView.Adapter<AdapterCategory.ViewHolder> {
+public final class AdapterCategory extends RecyclerView.Adapter<AdapterCategory.Holder> {
+    interface OnItemClickListener { void onItemClick(Category category); }
+    private final List<Category> items = new ArrayList<>();
+    private final OnItemClickListener listener;
+    private String selected = "0";
 
-    private List<Category> items;
-    private OnItemClickListener listener;
-
-    public interface OnItemClickListener {
-        void onItemClick(Category category);
-    }
-
-    public AdapterCategory(List<Category> items, OnItemClickListener listener) {
-        this.items = items;
+    AdapterCategory(OnItemClickListener listener) {
         this.listener = listener;
     }
 
-    @NonNull
-    @Override
-    public ViewHolder onCreateViewHolder(@NonNull ViewGroup parent, int viewType) {
-        View view = LayoutInflater.from(parent.getContext()).inflate(R.layout.item_category, parent, false);
-        return new ViewHolder(view);
+    void submit(List<Category> categories) {
+        AdapterRows.replace(this, items, categories,
+                (before, after) -> Objects.equals(before.getCid(), after.getCid()),
+                (before, after) -> Objects.equals(before.getDisplayName(), after.getDisplayName()));
     }
 
-    @Override
-    public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
+    void select(String key) {
+        String previous = selected;
+        selected = key == null ? "0" : key;
+        if (previous.equals(selected)) return;
+        for (int i = 0; i < items.size(); i++) {
+            String id = items.get(i).getCid();
+            if (previous.equals(id) || selected.equals(id)) notifyItemChanged(i);
+        }
+    }
+
+    @NonNull @Override public Holder onCreateViewHolder(@NonNull ViewGroup parent, int type) {
+        return new Holder(LayoutInflater.from(parent.getContext()).inflate(R.layout.item_category, parent, false));
+    }
+    @Override public void onBindViewHolder(@NonNull Holder holder, int position) {
         Category category = items.get(position);
-        holder.title.setText(category.getDisplayName());
-
-        Glide.with(holder.itemView.getContext())
-                .load(category.getDisplayImage())
-                .placeholder(R.drawable.placeholder)
-                .centerCrop()
-                .into(holder.image);
-
+        holder.label.setText(category.getDisplayName());
+        holder.itemView.setSelected(selected.equals(category.getCid()));
         holder.itemView.setOnClickListener(v -> listener.onItemClick(category));
     }
-
-    @Override
-    public int getItemCount() {
-        return items.size();
-    }
-
-    public static class ViewHolder extends RecyclerView.ViewHolder {
-        ImageView image;
-        TextView title;
-
-        public ViewHolder(@NonNull View itemView) {
-            super(itemView);
-            image = itemView.findViewById(R.id.category_image);
-            title = itemView.findViewById(R.id.category_title);
-        }
+    @Override public int getItemCount() { return items.size(); }
+    static class Holder extends RecyclerView.ViewHolder {
+        final TextView label;
+        Holder(View view) { super(view); label = view.findViewById(R.id.category_title); }
     }
 }

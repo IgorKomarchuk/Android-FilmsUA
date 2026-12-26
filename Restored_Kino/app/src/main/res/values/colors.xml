@@ -1,12 +1,11 @@
-<?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="primaryColor">#121212</color>
-    <color name="primaryDarkColor">#000000</color>
-    <color name="secondaryColor">#1E1E1E</color>
-    <color name="colorAccent">#FF4081</color>
-    <color name="textColorPrimary">#FFFFFF</color>
-    <color name="textColorSecondary">#B3B3B3</color>
-    <color name="colorPrimary">#121212</color>
-    <color name="colorPrimaryDark">#000000</color>
-    <color name="white">#FFFFFF</color>
+    <color name="film_bg">#0C0D12</color>
+    <color name="film_surface">#191B24</color>
+    <color name="film_raised">#282B38</color>
+    <color name="film_text">#FAFAFC</color>
+    <color name="film_muted">#B5B7C7</color>
+    <color name="film_accent">#FF5076</color>
+    <color name="film_outline">#383B49</color>
+    <color name="film_indicator">#462433</color>
+    <color name="secondaryColor">@color/film_surface</color>
 </resources>

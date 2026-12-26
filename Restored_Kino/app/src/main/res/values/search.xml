@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="search_title_hint">Название фильма</string>
+    <string name="search_prompt">Какой фильм найти?</string>
+    <string name="search_start">Введите название или его часть.</string>
+    <string name="search_catalog">Из каталога</string>
+    <string name="search_found">Найдено · %1$d</string>
+    <string name="search_loading">Ищем фильмы…</string>
+    <string name="search_check_title">Проверьте название или попробуйте другое слово.</string>
+    <string name="search_all_catalog">Искать во всём каталоге</string>
+    <string name="search_preview">На устройстве · %1$d</string>
+    <string name="search_preview_empty">На устройстве совпадений нет</string>
+    <string name="search_unavailable">Поиск недоступен</string>
+    <string name="search_remove_genre">Выберите другой жанр или нажмите «Все».</string>
+</resources>

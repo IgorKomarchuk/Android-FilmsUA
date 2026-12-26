@@ -1,0 +1,46 @@
+<!doctype html>
+<html><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<style>html,body,#player{margin:0;width:100%;height:100%;background:#000;border:0;display:block;overflow:hidden}</style>
+</head><body>
+<div id="player"></div>
+<script>
+'use strict';
+let port,player,started=false,terminal=false,paused=false;
+const early=[];
+function tell(message){
+  if(terminal)return;
+  if(message==='ended'||message.startsWith('error:'))terminal=true;
+  if(port)port.postMessage(message);
+  else early.push(message);
+}
+window.addEventListener('message',ev=>{
+  if(port || (ev.source && ev.source!==window) || ev.data!=='film-port' || ev.ports.length!==1)return;
+  port=ev.ports[0]; early.splice(0).forEach(m=>port.postMessage(m));
+});
+function pauseFilm(){
+  paused=true;
+  if(player && typeof player.pauseVideo==='function')player.pauseVideo();
+}
+function onYouTubeIframeAPIReady(){
+  player=new YT.Player('player',{
+    videoId:'__VIDEO__',width:'100%',height:'100%',
+    playerVars:{autoplay:paused?0:1,playsinline:1,controls:1,fs:1,rel:0,origin:location.origin},
+    events:{
+      onReady:()=>{tell('ready');if(paused)pauseFilm()},
+      onAutoplayBlocked:()=>tell('manual'),
+      onError:e=>tell('error:'+Number(e.data)),
+      onStateChange:e=>{
+        if(e.data===YT.PlayerState.PLAYING){
+          if(paused){pauseFilm();return}
+          if(!started){started=true;tell('playing')}
+        }else if(e.data===YT.PlayerState.ENDED && started)tell('ended');
+      }
+    }
+  });
+}
+</script>
+<script async src="https://www.youtube.com/iframe_api" onerror="tell('error:0')"></script>
+</body></html>

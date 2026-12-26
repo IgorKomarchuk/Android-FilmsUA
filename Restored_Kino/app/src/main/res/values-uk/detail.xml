@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="detail_back">Назад</string>
+    <string name="detail_save">Додати до обраного</string>
+    <string name="detail_unsave">Видалити з обраного</string>
+    <string name="detail_about">Про фільм</string>
+    <string name="detail_recommended">Схожі фільми</string>
+    <string name="detail_expand">Читати повністю</string>
+    <string name="detail_collapse">Згорнути</string>
+    <string name="detail_youtube">Плеєр YouTube у застосунку · Потрібен інтернет</string>
+    <string name="detail_direct">У плеєрі застосунку · Потрібен інтернет</string>
+    <string name="detail_unavailable">Відео недоступне</string>
+    <string name="detail_loading">Перевіряємо посилання…</string>
+</resources>

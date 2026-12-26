@@ -1,0 +1,11 @@
+<resources>
+    <string name="app_name">Фільми онлайн</string>
+    <string name="watch_video">Дивитися</string>
+    <string name="source_unavailable">Відео недоступне. Виберіть інший фільм.</string>
+    <string name="playback_failed">Не вдалося відтворити відео. Перевірте з’єднання або виберіть інший фільм.</string>
+    <string name="retry">Повторити</string>
+    <string name="back_to_movie">До фільму</string>
+    <string name="search_empty">Нічого не знайдено</string>
+    <string name="partial_results">Частина результатів недоступна. Перевірте з’єднання.</string>
+    <string name="search_missing_local">Такої назви в добірці поки немає. Спробуйте частину назви або виберіть інший жанр.</string>
+</resources>

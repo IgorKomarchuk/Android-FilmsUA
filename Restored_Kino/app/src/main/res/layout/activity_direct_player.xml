@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent" android:layout_height="match_parent"
+    android:fitsSystemWindows="true">
+
+    <androidx.media3.ui.PlayerView
+        android:id="@+id/direct_player"
+        android:layout_width="match_parent" android:layout_height="match_parent"
+        app:show_buffering="when_playing" />
+
+    <LinearLayout android:id="@+id/player_error" android:visibility="gone"
+        android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:padding="24dp" android:orientation="vertical" android:gravity="center"
+        android:layout_gravity="center">
+        <TextView android:text="@string/playback_failed" android:textColor="#FFFFFF"
+            android:layout_width="wrap_content" android:layout_height="wrap_content"
+            android:gravity="center" android:textSize="16sp" />
+        <Button android:id="@+id/player_retry" android:text="@string/retry"
+            android:layout_marginTop="12dp" android:layout_width="wrap_content"
+            android:layout_height="wrap_content" />
+    </LinearLayout>
+
+    <ImageButton android:id="@+id/player_back" android:layout_width="48dp"
+        android:layout_height="48dp" android:layout_gravity="top|start"
+        android:contentDescription="@string/back_to_movie" android:background="#66000000"
+        android:src="@android:drawable/ic_menu_close_clear_cancel" />
+</FrameLayout>

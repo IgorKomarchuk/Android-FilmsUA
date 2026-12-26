@@ -1,0 +1,6 @@
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:state_pressed="true"><shape><solid android:color="@color/film_muted"/><corners android:radius="28dp"/></shape></item>
+    <item android:state_selected="true"><shape><solid android:color="@color/film_text"/><corners android:radius="28dp"/></shape></item>
+    <item android:state_focused="true"><shape><solid android:color="@color/film_raised"/><stroke android:color="@color/film_accent" android:width="1dp"/><corners android:radius="28dp"/></shape></item>
+    <item><shape><solid android:color="@color/film_surface"/><corners android:radius="28dp"/></shape></item>
+</selector>

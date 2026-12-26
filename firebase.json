@@ -16,12 +16,32 @@
         "function": "appAdsTxt"
       },
       {
-        "source": "/app",
-        "destination": "/app.html"
+        "source": "/admin",
+        "destination": "/index.html"
       },
       {
-        "source": "**",
+        "source": "/admin/",
         "destination": "/index.html"
+      },
+      {
+        "source": "/app.html",
+        "destination": "/app/index.html"
+      },
+      {
+        "source": "/app/privacy.html",
+        "destination": "/privacy_policy.html"
+      },
+      {
+        "source": "/privacy_policy",
+        "destination": "/privacy_policy.html"
+      },
+      {
+        "source": "/app/support.html",
+        "destination": "/support.html"
+      },
+      {
+        "source": "/app/terms.html",
+        "destination": "/legal.html"
       }
     ]
   },

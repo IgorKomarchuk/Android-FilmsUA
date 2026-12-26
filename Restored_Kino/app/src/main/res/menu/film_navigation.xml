@@ -1,0 +1,5 @@
+<menu xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:id="@+id/nav_home" android:icon="@drawable/film_home" android:title="@string/film_home"/>
+    <item android:id="@+id/nav_search" android:icon="@drawable/film_search" android:title="@string/film_search"/>
+    <item android:id="@+id/nav_library" android:icon="@drawable/film_bookmark" android:title="@string/film_library"/>
+</menu>

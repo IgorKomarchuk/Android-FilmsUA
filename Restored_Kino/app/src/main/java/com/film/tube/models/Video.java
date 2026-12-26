@@ -1,6 +1,6 @@
 package com.film.tube.models;
 
-import com.film.tube.Constant;
+import com.film.tube.MovieSource;
 import java.io.Serializable;
 
 public class Video implements Serializable {
@@ -12,12 +12,35 @@ public class Video implements Serializable {
     public String size;
     public String category_name;
 
+    public static java.util.List<Object> categoryKeys(String... aliases) {
+        java.util.Set<Object> keys = new java.util.LinkedHashSet<>();
+        for (String key : aliases) {
+            if (key == null || key.trim().isEmpty() || "0".equals(key)) continue;
+            keys.add(key);
+            try {
+                keys.add(Long.parseLong(key));
+            } catch (NumberFormatException ignored) {
+                // Firestore document keys need not be numeric.
+            }
+        }
+        return new java.util.ArrayList<>(keys);
+    }
+
+    public static void appendDistinct(java.util.List<Video> page, java.util.List<Video> incoming, int limit) {
+        java.util.Set<String> seen = new java.util.HashSet<>();
+        for (Video item : page) seen.add(item.vid);
+        for (Video item : incoming) {
+            if (page.size() >= limit) break;
+            if (seen.add(item.vid)) page.add(item);
+        }
+    }
+
     public String getCat_id() {
         return cat_id;
     }
 
     public void setCat_id(Object cat_id) {
-        this.cat_id = String.valueOf(cat_id);
+        this.cat_id = clean(cat_id);
     }
 
     public String getVideo_id() {
@@ -25,7 +48,7 @@ public class Video implements Serializable {
     }
 
     public void setVideo_id(Object video_id) {
-        this.video_id = String.valueOf(video_id);
+        this.video_id = clean(video_id);
     }
 
     // Dual fields for backward/forward compatibility
@@ -53,76 +76,74 @@ public class Video implements Serializable {
     public String date_time;
     public String date;
 
-    // Getters that gracefully fall back
-    public String getDisplayTitle() {
-        return video_title != null ? video_title : title;
+    /** Explicit decoding keeps old string counts and numeric IDs from breaking an entire page. */
+    public static Video fromDocument(String documentId, java.util.Map<String, Object> data) {
+        if (data == null) return null;
+        Video v = new Video();
+        v.vid = documentId;
+        v.video_title = text(data.get("video_title"));
+        v.title = text(data.get("title"));
+        if (v.getDisplayTitle() == null) return null;
+        v.setCat_id(data.get("cat_id"));
+        v.setVideo_id(data.get("video_id"));
+        v.category_name = text(data.get("category_name"));
+        v.video_url = text(data.get("video_url"));
+        v.url = text(data.get("url"));
+        v.video_type = text(data.get("video_type"));
+        v.type = text(data.get("type"));
+        v.video_thumbnail = text(data.get("video_thumbnail"));
+        v.thumbnail = text(data.get("thumbnail"));
+        v.video_description = text(data.get("video_description"));
+        v.description = text(data.get("description"));
+        v.video_duration = clean(data.get("video_duration"));
+        v.duration = clean(data.get("duration"));
+        v.date_time = clean(data.get("date_time"));
+        v.date = clean(data.get("date"));
+        v.views = count(data.get("views"));
+        v.total_views = count(data.get("total_views"));
+        return v;
     }
 
-    public String getDisplayUrl() {
-        return video_url != null ? video_url : url;
+    private static long count(Object value) {
+        if (value instanceof Number) return ((Number) value).longValue();
+        if (value instanceof String) {
+            try { return Long.parseLong((String) value); }
+            catch (NumberFormatException ignored) { return 0; }
+        }
+        return 0;
+    }
+
+    private static String text(Object value) {
+        return value instanceof String ? clean(value) : null;
+    }
+
+    private static String clean(Object value) {
+        if (value == null) return null;
+        String text = value.toString().trim();
+        return text.isEmpty() || text.equalsIgnoreCase("null") ? null : text;
+    }
+
+    private static String first(String oldValue, String newValue) {
+        String preferred = clean(oldValue);
+        return preferred != null ? preferred : clean(newValue);
+    }
+
+    public String getDisplayTitle() { return first(video_title, title); }
+    public String getDisplayUrl() { return first(video_url, url); }
+    public String getDisplayDuration() { return first(video_duration, duration); }
+    public String getDisplayDescription() { return first(video_description, description); }
+    public String getDisplayType() { return first(video_type, type); }
+    public String getDisplayDate() { return first(date_time, date); }
+    public long getDisplayViews() { return total_views != 0 ? total_views : views; }
+
+    public MovieSource source() {
+        return MovieSource.resolve(getDisplayUrl(), getDisplayType(), video_id);
     }
 
     public String getDisplayThumbnail() {
-        String thumb = video_thumbnail != null && !video_thumbnail.isEmpty() ? video_thumbnail : thumbnail;
-        
-        // If it's an old relative path, it is broken since the server changed.
-        // We clear it so it falls back to YouTube extraction.
-        if (thumb != null && !thumb.isEmpty() && !thumb.startsWith("http")) {
-            thumb = ""; 
-        }
-        
-        // Fallback for YouTube thumbnails if thumbnail field is missing
-        if (thumb == null || thumb.isEmpty() || thumb.equals("null")) {
-            String id = getVideo_id();
-            String urlToUse = getDisplayUrl();
-            
-            // If video_id is already a 11-char YouTube ID, use it
-            if (id != null && id.length() == 11) {
-                return "https://img.youtube.com/vi/" + id + "/hqdefault.jpg";
-            }
-            
-            // Otherwise try to extract from the URL
-            if (urlToUse != null && (urlToUse.contains("youtube.com") || urlToUse.contains("youtu.be"))) {
-                String videoId = extractYoutubeId(urlToUse);
-                if (videoId != null) {
-                    return "https://img.youtube.com/vi/" + videoId + "/hqdefault.jpg";
-                }
-            }
-        }
-        
-        return thumb;
-    }
-
-    private String extractYoutubeId(String url) {
-        String videoId = null;
-        if (url != null && url.trim().length() > 0) {
-            String pattern = "(?<=watch\\?v=|/videos/|/embed/|youtu.be/|/v/|/shorts/|/e/|watch\\?v%3D|watch\\?feature=player_embedded&v=|%2Fvideos%2F|embed%2F|youtu.be%2F|%2Fv%2F)[^#&?\\n]*";
-            java.util.regex.Pattern compiledPattern = java.util.regex.Pattern.compile(pattern);
-            java.util.regex.Matcher matcher = compiledPattern.matcher(url);
-            if (matcher.find()) {
-                videoId = matcher.group();
-            }
-        }
-        return (videoId != null && videoId.length() == 11) ? videoId : null;
-    }
-
-    public String getDisplayDuration() {
-        return video_duration != null ? video_duration : duration;
-    }
-
-    public String getDisplayDescription() {
-        return video_description != null ? video_description : description;
-    }
-
-    public String getDisplayType() {
-        return video_type != null ? video_type : type;
-    }
-
-    public long getDisplayViews() {
-        return total_views != 0 ? total_views : views;
-    }
-
-    public String getDisplayDate() {
-        return date_time != null ? date_time : date;
+        String thumb = first(video_thumbnail, thumbnail);
+        if (thumb != null && (thumb.startsWith("https://") || thumb.startsWith("http://"))) return thumb;
+        String id = source().youtubeId;
+        return id == null ? null : "https://img.youtube.com/vi/" + id + "/hqdefault.jpg";
     }
 }

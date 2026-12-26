@@ -1,49 +1,111 @@
 <?xml version="1.0" encoding="utf-8"?>
-<RelativeLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
-    android:layout_width="match_parent"
-    android:layout_height="match_parent"
-    android:background="@color/colorPrimary">
+    android:id="@+id/film_root" android:layout_width="match_parent" android:layout_height="match_parent"
+    android:orientation="vertical" android:focusableInTouchMode="true">
 
-    <androidx.appcompat.widget.Toolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        android:background="@color/colorPrimaryDark"
-        app:titleTextColor="@color/white" />
+    <FrameLayout android:layout_width="match_parent" android:layout_height="0dp" android:layout_weight="1">
+        <androidx.coordinatorlayout.widget.CoordinatorLayout
+            android:id="@+id/home_panel" android:layout_width="match_parent" android:layout_height="match_parent">
+            <com.google.android.material.appbar.AppBarLayout
+                android:id="@+id/home_bar" android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:background="@color/film_bg" android:stateListAnimator="@null" app:elevation="0dp">
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/category_recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_below="@id/toolbar"
-        android:paddingStart="4dp"
-        android:paddingEnd="4dp"
-        android:paddingTop="8dp"
-        android:paddingBottom="8dp"
-        android:clipToPadding="false"
-        android:background="@color/colorPrimary" />
+                <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:gravity="center_vertical" android:orientation="horizontal" android:minHeight="58dp"
+                    android:paddingStart="@dimen/film_gutter" android:paddingEnd="@dimen/film_shelf_gutter"
+                    app:layout_scrollFlags="scroll|enterAlways|snap">
+                    <ImageView android:layout_width="32dp" android:layout_height="32dp"
+                        android:src="@drawable/film_logo" android:importantForAccessibility="no" />
+                    <TextView android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content"
+                        android:layout_marginStart="9dp" android:text="@string/film_brand" android:textStyle="bold"
+                        android:textColor="@color/film_text" android:letterSpacing="-0.045" android:textSize="24sp" />
+                    <ImageButton android:id="@+id/action_privacy" android:layout_width="48dp"
+                        android:layout_height="48dp" android:padding="12dp" android:src="@drawable/film_shield"
+                        app:tint="@color/film_muted" android:background="?attr/selectableItemBackgroundBorderless"
+                        android:contentDescription="@string/film_privacy" />
+                </LinearLayout>
+                <TextView android:id="@+id/action_search" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:layout_marginStart="@dimen/film_gutter" android:layout_marginEnd="@dimen/film_gutter"
+                    android:layout_marginTop="4dp" android:layout_marginBottom="6dp"
+                    android:minHeight="48dp" android:gravity="center_vertical" android:focusable="true"
+                    android:paddingStart="14dp" android:paddingEnd="14dp" android:textSize="16sp"
+                    android:background="@drawable/film_search_box" android:foreground="?attr/selectableItemBackground"
+                    app:drawableStartCompat="@drawable/film_search" app:drawableTint="@color/film_muted"
+                    android:drawablePadding="12dp" android:textColor="@color/film_muted" android:text="@string/film_find"
+                    app:layout_scrollFlags="scroll|enterAlways|snap" />
+                <androidx.recyclerview.widget.RecyclerView
+                    android:id="@+id/category_recycler_view" android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:paddingStart="@dimen/film_gutter" android:paddingEnd="@dimen/film_shelf_gutter"
+                    android:clipToPadding="false" android:visibility="gone" android:overScrollMode="never"/>
+                <TextView android:id="@+id/catalog_refresh"
+                    android:layout_width="match_parent" android:layout_height="wrap_content"
+                    android:minHeight="48dp" android:gravity="center" android:focusable="true"
+                    android:background="?attr/selectableItemBackground" android:textColor="@color/film_accent"
+                    android:visibility="gone" android:text="@string/film_cached" android:textSize="15sp"/>
+            </com.google.android.material.appbar.AppBarLayout>
 
-    <androidx.recyclerview.widget.RecyclerView
-        android:id="@+id/recycler_view"
-        android:layout_width="match_parent"
-        android:layout_height="match_parent"
-        android:layout_below="@id/category_recycler_view"
-        android:layout_above="@id/banner_container"
-        android:padding="4dp"
-        android:clipToPadding="false" />
+            <FrameLayout android:layout_width="match_parent" android:layout_height="match_parent"
+                app:layout_behavior="@string/appbar_scrolling_view_behavior">
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/recycler_view"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:clipToPadding="false" android:paddingBottom="20dp" />
+                <androidx.recyclerview.widget.RecyclerView android:id="@+id/genre_grid"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:clipToPadding="false" android:paddingStart="@dimen/film_shelf_gutter"
+                    android:paddingEnd="@dimen/film_shelf_gutter" android:paddingTop="8dp" android:visibility="gone"/>
+                <ProgressBar android:id="@+id/progress_bar"
+                    android:layout_width="40dp" android:layout_height="40dp" android:layout_gravity="center"
+                    android:visibility="gone" android:indeterminateTint="@color/film_accent" />
+                <androidx.core.widget.NestedScrollView android:id="@+id/catalog_status"
+                    android:layout_width="match_parent" android:layout_height="match_parent"
+                    android:visibility="gone" android:fillViewport="true">
+                    <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                        android:orientation="vertical" android:gravity="center" android:padding="28dp"
+                        android:paddingBottom="76dp">
+                        <ImageView android:id="@+id/home_empty_icon" android:layout_width="64dp" android:layout_height="64dp"
+                            android:src="@drawable/film_signal" android:background="@drawable/film_circle"
+                            app:tint="@color/film_muted" android:padding="17dp" android:importantForAccessibility="no"/>
+                        <TextView android:id="@+id/home_empty_title" android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:gravity="center" android:textAppearance="@style/FilmTitle" android:layout_marginTop="16dp"/>
+                        <TextView android:id="@+id/home_empty_message" android:layout_width="wrap_content"
+                            android:layout_height="wrap_content" android:layout_marginTop="8dp"
+                            android:gravity="center" android:maxWidth="380dp" android:textColor="@color/film_muted" android:textSize="15sp"/>
+                        <com.google.android.material.button.MaterialButton android:id="@+id/home_retry"
+                            android:layout_width="wrap_content" android:layout_height="wrap_content"
+                            android:layout_marginTop="14dp" android:minHeight="50dp"
+                            android:text="@string/retry" android:textSize="16sp" app:cornerRadius="14dp"/>
+                    </LinearLayout>
+                </androidx.core.widget.NestedScrollView>
+            </FrameLayout>
+        </androidx.coordinatorlayout.widget.CoordinatorLayout>
 
-    <ProgressBar
-        android:id="@+id/progress_bar"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_centerInParent="true"
-        android:visibility="gone" />
-
-    <FrameLayout
-        android:id="@+id/banner_container"
-        android:layout_width="match_parent"
-        android:layout_height="wrap_content"
-        android:layout_alignParentBottom="true" />
-
-</RelativeLayout>
+        <LinearLayout android:id="@+id/collection_panel" android:layout_width="match_parent"
+            android:layout_height="match_parent" android:orientation="vertical" android:visibility="gone"
+            android:background="@color/film_bg">
+            <LinearLayout android:layout_width="match_parent" android:layout_height="wrap_content"
+                android:minHeight="64dp" android:gravity="center_vertical" android:paddingStart="@dimen/film_shelf_gutter"
+                android:paddingEnd="@dimen/film_gutter">
+                <ImageButton android:id="@+id/collection_back" android:layout_width="48dp" android:layout_height="48dp"
+                    android:src="@drawable/film_back" android:contentDescription="@string/film_return"
+                    android:background="?attr/selectableItemBackgroundBorderless"/>
+                <TextView android:id="@+id/collection_title" android:layout_width="0dp" android:layout_weight="1"
+                    android:layout_height="wrap_content" android:textAppearance="@style/FilmTitle" android:layout_marginStart="8dp" />
+            </LinearLayout>
+            <androidx.recyclerview.widget.RecyclerView android:id="@+id/collection_grid"
+                android:layout_width="match_parent" android:layout_height="match_parent" android:clipToPadding="false"
+                android:paddingStart="@dimen/film_shelf_gutter" android:paddingEnd="@dimen/film_shelf_gutter" />
+        </LinearLayout>
+        <include layout="@layout/panel_search" android:visibility="gone" />
+        <include layout="@layout/panel_library" android:visibility="gone" />
+    </FrameLayout>
+    <FrameLayout android:id="@+id/banner_container" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:layout_gravity="center_horizontal"/>
+    <View android:layout_width="match_parent" android:layout_height="1dp" android:background="@color/film_surface"/>
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/film_nav" android:layout_width="match_parent" android:layout_height="wrap_content"
+        android:background="@color/film_bg" android:saveEnabled="false" app:elevation="0dp"
+        app:itemActiveIndicatorStyle="@style/FilmIndicator" app:itemIconTint="@color/film_nav"
+        app:itemTextColor="@color/film_nav" app:labelVisibilityMode="labeled"
+        app:itemIconSize="24dp" app:menu="@menu/film_navigation" />
+</LinearLayout>

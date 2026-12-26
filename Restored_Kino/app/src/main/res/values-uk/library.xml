@@ -1,0 +1,18 @@
+<resources>
+    <string name="library_title">Бібліотека</string>
+    <string name="library_saved">Збережені</string>
+    <string name="library_history">Історія</string>
+    <string name="library_empty_saved_title">Збережіть перший фільм</string>
+    <string name="library_empty_saved_message">Натисніть на закладку в картці фільму, щоб згодом знайти його тут.</string>
+    <string name="library_empty_history_title">Історія поки порожня</string>
+    <string name="library_empty_history_message">Тут з’являться останні 50 фільмів, які ви відкривали на цьому пристрої.</string>
+    <string name="library_find">Знайти фільм</string>
+    <string name="library_clear_action">Очистити історію</string>
+    <string name="library_clear_title">Очистити історію?</string>
+    <string name="library_clear_message">Усі записи історії на цьому пристрої буде видалено. Збережені фільми залишаться в бібліотеці.</string>
+    <string name="library_remove_recent">Видалити з історії</string>
+    <string name="library_remove_question">Видалити «%1$s» з історії?</string>
+    <string name="library_remove">Видалити</string>
+    <string name="library_clear">Очистити</string>
+    <string name="library_cancel">Скасувати</string>
+</resources>

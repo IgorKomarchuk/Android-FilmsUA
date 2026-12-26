@@ -1,12 +1,17 @@
-﻿<?xml version="1.0" encoding="utf-8"?>
+<?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Бесплатные фильмы</string>
-    <string name="package_name">com.film.tube</string>
+    <string name="film_brand" translatable="false">Film Tube</string>
 
     <!-- AdMob Keys (required for manifest initialization of Google Mobile Ads SDK inside Yodo1) -->
-    <string name="admob_app_id">ca-app-pub-5784311004955543~9224849945</string>
+    <string name="admob_app_id" translatable="false">ca-app-pub-5784311004955543~9224849945</string>
 
-    <!-- Error Messages -->
-    <string name="failed_to_load">Ошибка загрузки. Пожалуйста, попробуйте позже.</string>
-    <string name="no_internet">Нет подключения к интернету</string>
+    <string name="watch_video">Смотреть</string>
+    <string name="source_unavailable">Видео недоступно. Выберите другой фильм.</string>
+    <string name="playback_failed">Видео не воспроизводится. Проверьте подключение или выберите другой фильм.</string>
+    <string name="retry">Повторить</string>
+    <string name="back_to_movie">К фильму</string>
+    <string name="search_empty">Ничего не найдено</string>
+    <string name="partial_results">Часть результатов недоступна. Проверьте подключение.</string>
+    <string name="search_missing_local">Такого названия в подборке пока нет. Попробуйте часть названия или выберите другой жанр.</string>
 </resources>

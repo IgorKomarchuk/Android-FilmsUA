@@ -1,0 +1,18 @@
+<resources>
+    <string name="library_title">Библиотека</string>
+    <string name="library_saved">Сохранённые</string>
+    <string name="library_history">История</string>
+    <string name="library_empty_saved_title">Сохраните первый фильм</string>
+    <string name="library_empty_saved_message">Нажмите на закладку в карточке фильма, чтобы найти его здесь позже.</string>
+    <string name="library_empty_history_title">История пока пуста</string>
+    <string name="library_empty_history_message">Здесь появятся последние 50 фильмов, которые вы открывали на этом устройстве.</string>
+    <string name="library_find">Найти фильм</string>
+    <string name="library_clear_action">Очистить историю</string>
+    <string name="library_clear_title">Очистить историю?</string>
+    <string name="library_clear_message">Все записи истории на этом устройстве будут удалены. Сохранённые фильмы останутся в библиотеке.</string>
+    <string name="library_remove_recent">Удалить из истории</string>
+    <string name="library_remove_question">Удалить «%1$s» из истории?</string>
+    <string name="library_remove">Удалить</string>
+    <string name="library_clear">Очистить</string>
+    <string name="library_cancel">Отмена</string>
+</resources>
